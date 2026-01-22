@@ -1,0 +1,66 @@
+{% extends 'base.html' %}
+{% block content %}
+<div class="mb-10">
+    <h1 class="text-3xl font-black text-white tracking-tight">Admin Control Center</h1>
+    <p class="text-slate-500 font-medium">Global system overview and user management.</p>
+</div>
+
+<div class="grid grid-cols-1 md:grid-cols-3 gap-6 mb-10">
+    <div class="bg-slate-900 border border-white/5 p-6 rounded-2xl">
+        <p class="text-slate-500 text-xs font-black uppercase tracking-widest">Total Users</p>
+        <h3 class="text-3xl font-bold text-white mt-2">{{ users|length }}</h3>
+    </div>
+    <div class="bg-slate-900 border border-white/5 p-6 rounded-2xl">
+        <p class="text-slate-500 text-xs font-black uppercase tracking-widest">Active Habits</p>
+        <h3 class="text-3xl font-bold text-emerald-500 mt-2">{{ total_habits }}</h3>
+    </div>
+    <div class="bg-slate-900 border border-white/5 p-6 rounded-2xl">
+        <p class="text-slate-500 text-xs font-black uppercase tracking-widest">Database Logs</p>
+        <h3 class="text-3xl font-bold text-blue-500 mt-2">{{ total_logs }}</h3>
+    </div>
+</div>
+
+<div class="bg-slate-900 border border-white/5 rounded-2xl overflow-hidden shadow-2xl">
+    <div class="p-6 border-b border-white/5 bg-slate-800/30">
+        <h2 class="text-lg font-bold text-white">User Management</h2>
+    </div>
+    <div class="overflow-x-auto">
+        <table class="w-full text-left">
+            <thead>
+                <tr class="text-slate-500 text-[10px] uppercase font-black tracking-widest border-b border-white/5">
+                    <th class="px-6 py-4">Username</th>
+                    <th class="px-6 py-4">Email</th>
+                    <th class="px-6 py-4">Joined</th>
+                    <th class="px-6 py-4">Role</th>
+                    <th class="px-6 py-4 text-right">Actions</th>
+                </tr>
+            </thead>
+            <tbody class="divide-y divide-white/5">
+                {% for user in users %}
+                <tr class="hover:bg-white/[0.02] transition-colors">
+                    <td class="px-6 py-4 font-bold text-white">{{ user.users_username }}</td>
+                    <td class="px-6 py-4 text-slate-400 text-sm">{{ user.users_email }}</td>
+                    <td class="px-6 py-4 text-slate-500 text-sm">{{ user.users_created_at.strftime('%Y-%m-%d') }}</td>
+                    <td class="px-6 py-4">
+                        <span class="px-2 py-1 rounded text-[10px] font-black uppercase {{ 'bg-emerald-500/10 text-emerald-500' if user.role.roles_name == 'admin' else 'bg-slate-800 text-slate-400' }}">
+                            {{ user.role.roles_name }}
+                        </span>
+                    </td>
+                    <td class="px-6 py-4 text-right">
+                        {% if user.users_id != current_user.users_id %}
+                        <form action="{{ url_for('admin_delete_user', user_id=user.users_id) }}" method="POST" onsubmit="return confirm('Permanently delete this user?');">
+                            <button type="submit" class="text-rose-500 hover:text-rose-400 text-xs font-black uppercase tracking-widest transition-colors">
+                                Delete
+                            </button>
+                        </form>
+                        {% else %}
+                        <span class="text-slate-600 text-[10px] font-black uppercase italic">Primary Admin</span>
+                        {% endif %}
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}

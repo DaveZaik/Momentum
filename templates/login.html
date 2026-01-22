@@ -1,0 +1,36 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="flex flex-col items-center justify-center py-10">
+    <div class="card w-full max-w-md p-8 shadow-2xl">
+        <div class="mb-8">
+            <h2 class="text-3xl font-bold text-white">Welcome Back</h2>
+            <p class="text-slate-400 mt-2">Log in to your dashboard to stay on track.</p>
+        </div>
+
+        <form method="POST" action="{{ url_for('login') }}" class="space-y-6">
+            <div>
+                <label class="block text-sm font-medium text-slate-300 mb-2">Username</label>
+                <input type="text" name="username" required 
+                    class="w-full bg-slate-900 border border-white/10 rounded-lg px-4 py-3 text-white focus:outline-none focus:ring-2 focus:ring-emerald-500/50 focus:border-emerald-500 transition-all">
+            </div>
+            <div>
+                <label class="block text-sm font-medium text-slate-300 mb-2">Password</label>
+                <input type="password" name="password" required 
+                    class="w-full bg-slate-900 border border-white/10 rounded-lg px-4 py-3 text-white focus:outline-none focus:ring-2 focus:ring-emerald-500/50 focus:border-emerald-500 transition-all">
+            </div>
+            <button type="submit" 
+                class="w-full bg-slate-100 hover:bg-white text-slate-950 font-bold py-3 rounded-lg transition-all transform active:scale-[0.98]">
+                Sign In
+            </button>
+        </form>
+
+        <div class="mt-8 pt-6 border-t border-white/5 text-center">
+            <p class="text-slate-400 text-sm">
+                Don't have an account? 
+                <a href="{{ url_for('signup') }}" class="text-emerald-400 hover:text-emerald-300 font-medium">Join Momentum</a>
+            </p>
+        </div>
+    </div>
+</div>
+{% endblock %}

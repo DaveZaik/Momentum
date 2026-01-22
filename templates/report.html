@@ -1,0 +1,192 @@
+{% extends 'base.html' %}
+{% block content %}
+<div class="max-w-6xl mx-auto py-10 px-4">
+    <div class="flex flex-col md:flex-row justify-between items-end mb-10 gap-6">
+        <div>
+            <h1 class="text-4xl font-black text-white tracking-tight italic uppercase">Momentum <span class="text-emerald-500">Intelligence Report</span></h1>
+            <p class="text-slate-400 mt-2 font-medium">Data period: Lifetime Tracking • Generated on {{ today.strftime('%B %d, %Y') }}</p>
+        </div>
+        <button onclick="window.print()" class="bg-white text-slate-900 px-6 py-3 rounded-xl font-bold text-sm hover:bg-emerald-50 transition-all flex items-center gap-2 no-print">
+            <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 17h2a2 2 0 002-2v-4a2 2 0 00-2-2H5a2 2 0 00-2 2v4a2 2 0 002 2h2m2 4h6a2 2 0 002-2v-4a2 2 0 00-2-2H9a2 2 0 00-2 2v4a2 2 0 002 2zm8-12V5a2 2 0 00-2-2H9a2 2 0 00-2 2v4h10z" />
+            </svg>
+            Export to PDF
+        </button>
+    </div>
+
+    <div class="grid grid-cols-1 md:grid-cols-4 gap-4 mb-8">
+        <div class="bg-slate-900 border border-white/5 p-6 rounded-2xl shadow-xl">
+            <p class="text-slate-500 text-xs font-bold uppercase tracking-widest">Consistency Score</p>
+            <h2 class="text-3xl font-black text-white mt-2">{{ stats.consistency }}%</h2>
+            <div class="w-full bg-slate-800 h-1 mt-3 rounded-full overflow-hidden">
+                <div class="bg-blue-500 h-full" style="width: {{ stats.consistency }}%"></div>
+            </div>
+        </div>
+        <div class="bg-slate-900 border border-white/5 p-6 rounded-2xl shadow-xl">
+            <p class="text-slate-500 text-xs font-bold uppercase tracking-widest">Avg Energy Level</p>
+            <h2 class="text-3xl font-black text-emerald-400 mt-2">{{ stats.avg_energy }}/10</h2>
+        </div>
+        <div class="bg-slate-900 border border-white/5 p-6 rounded-2xl shadow-xl">
+            <p class="text-slate-500 text-xs font-bold uppercase tracking-widest">Total Reps</p>
+            <h2 class="text-3xl font-black text-white mt-2">{{ stats.total_logs }}</h2>
+        </div>
+        <div class="bg-slate-900 border border-white/5 p-6 rounded-2xl shadow-xl">
+            <p class="text-slate-500 text-xs font-bold uppercase tracking-widest">Milestones</p>
+            <h2 class="text-3xl font-black text-amber-400 mt-2">{{ stats.milestone_count }}</h2>
+        </div>
+    </div>
+
+    <div class="grid grid-cols-1 lg:grid-cols-3 gap-8">
+        <div class="lg:col-span-2 space-y-8">
+            <div class="bg-slate-900 border border-white/5 p-8 rounded-3xl">
+                <h3 class="text-white font-bold mb-6 flex items-center gap-2">
+                    <span class="w-2 h-6 bg-emerald-500 rounded-full"></span>
+                    Performance vs. Mindset Correlation
+                </h3>
+                <div class="h-80">
+                    <canvas id="correlationChart"></canvas>
+                </div>
+            </div>
+            
+            <div class="bg-slate-900 border border-white/5 p-8 rounded-3xl">
+                <div class="flex justify-between items-center mb-6">
+                    <h3 class="text-white font-bold">Detailed Performance Matrix</h3>
+                    <span class="text-[10px] text-slate-500 uppercase font-black tracking-widest">Success Rate (%)</span>
+                </div>
+                <div class="h-96">
+                    {% if habit_performance %}
+                        <canvas id="performanceMatrixChart"></canvas>
+                    {% else %}
+                        <div class="flex flex-col items-center justify-center h-full text-center">
+                            <p class="text-slate-500 italic text-sm">No active habits found for this reporting period.</p>
+                        </div>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+
+        <div class="space-y-8">
+            <div class="bg-indigo-600 p-8 rounded-3xl text-white shadow-xl shadow-indigo-500/20">
+                <h3 class="font-black uppercase tracking-tighter text-2xl mb-4">AI Insight</h3>
+                <p class="text-indigo-100 text-sm leading-relaxed mb-6">
+                    Based on your <strong>{{ stats.total_logs }}</strong> data points, you are currently operating at <strong>{{ stats.consistency }}%</strong> capacity.
+                </p>
+            </div>
+
+            <div class="bg-slate-900 border border-white/5 p-8 rounded-3xl">
+                <h3 class="text-white font-bold mb-6">Recommendations</h3>
+                <div class="space-y-4">
+                    {% for rec in recommendations %}
+                    <div class="border-b border-white/5 pb-4 last:border-0">
+                        <span class="text-[10px] font-black text-emerald-500 uppercase tracking-widest">Trigger: {{ rec.recs_trigger_reason }}</span>
+                        <p class="text-slate-300 text-sm mt-1 leading-snug">{{ rec.recs_suggestion }}</p>
+                    </div>
+                    {% else %}
+                    <p class="text-slate-500 text-sm italic">Log more reflections to trigger suggestions.</p>
+                    {% endfor %}
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+    @media print {
+        .no-print, nav, footer { display: none !important; }
+        body { background: white !important; color: black !important; }
+        .bg-slate-900 { background: #ffffff !important; border: 1px solid #e2e8f0 !important; }
+        .text-white { color: #0f172a !important; }
+    }
+</style>
+
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<script>
+    document.addEventListener('DOMContentLoaded', function() {
+        // --- Chart 1: Correlation ---
+        const corrCtx = document.getElementById('correlationChart').getContext('2d');
+        new Chart(corrCtx, {
+            type: 'bar',
+            data: {
+                labels: {{ dates_labels|tojson if dates_labels else [] }},
+                datasets: [{
+                    label: 'Habits Done',
+                    data: {{ habits_data|tojson if habits_data else [] }},
+                    backgroundColor: 'rgba(16, 185, 129, 0.2)',
+                    borderColor: '#10b981',
+                    borderWidth: 2,
+                    borderRadius: 4,
+                    yAxisID: 'y'
+                }, {
+                    label: 'Energy Level',
+                    data: {{ energy_data|tojson if energy_data else [] }},
+                    type: 'line',
+                    borderColor: '#6366f1',
+                    tension: 0.4,
+                    yAxisID: 'y1'
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                scales: {
+                    y: { beginAtZero: true, grid: { color: 'rgba(255,255,255,0.05)' }, ticks: { color: '#64748b' } },
+                    y1: { position: 'right', min: 0, max: 10, display: false },
+                    x: { grid: { display: false }, ticks: { color: '#64748b' } }
+                },
+                plugins: { legend: { display: false } }
+            }
+        });
+
+        // --- Chart 2: Performance Matrix ---
+        {% if habit_performance %}
+        const matrixCtx = document.getElementById('performanceMatrixChart').getContext('2d');
+        // Extracting data safely using Jinja
+        const habitNames = {{ habit_performance|map(attribute='name')|list|tojson }};
+        const habitScores = {{ habit_performance|map(attribute='score')|list|tojson }};
+        
+        new Chart(matrixCtx, {
+            type: 'bar',
+            data: {
+                labels: habitNames,
+                datasets: [{
+                    label: 'Success Rate (%)',
+                    data: habitScores,
+                    backgroundColor: habitScores.map(score => 
+                        score > 80 ? 'rgba(16, 185, 129, 0.6)' : 
+                        score > 50 ? 'rgba(245, 158, 11, 0.6)' : 
+                        'rgba(239, 68, 68, 0.6)'
+                    ),
+                    borderColor: habitScores.map(score => 
+                        score > 80 ? '#10b981' : 
+                        score > 50 ? '#f59e0b' : 
+                        '#ef4444'
+                    ),
+                    borderWidth: 2,
+                    borderRadius: 8
+                }]
+            },
+            options: {
+                indexAxis: 'y',
+                responsive: true,
+                maintainAspectRatio: false,
+                scales: {
+                    x: { 
+                        beginAtZero: true, 
+                        max: 100,
+                        grid: { color: 'rgba(255,255,255,0.05)' },
+                        ticks: { color: '#64748b', callback: value => value + '%' }
+                    },
+                    y: { 
+                        grid: { display: false },
+                        ticks: { color: '#ffffff', font: { weight: 'bold' } }
+                    }
+                },
+                plugins: {
+                    legend: { display: false }
+                }
+            }
+        });
+        {% endif %}
+    });
+</script>
+{% endblock %}

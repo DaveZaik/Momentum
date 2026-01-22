@@ -1,0 +1,179 @@
+{% extends 'base.html' %}
+{% block content %}
+<div class="max-w-6xl mx-auto py-10 px-4">
+    <div class="flex flex-col md:flex-row justify-between items-center mb-10 gap-4">
+        <div>
+            <h1 class="text-3xl font-black text-white uppercase tracking-tighter">Weekly <span class="text-emerald-500">Analysis</span></h1>
+            <p class="text-slate-400">Deep dive into your behavioral patterns and consistency.</p>
+        </div>
+        <div class="flex gap-3">
+            <button onclick="window.print()" class="bg-slate-800 hover:bg-slate-700 text-white px-5 py-2.5 rounded-xl font-bold text-sm transition-all flex items-center gap-2 border border-white/5 no-print">
+                <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4" />
+                </svg>
+                Download Weekly Report (PDF)
+            </button>
+        </div>
+    </div>
+
+    <div class="grid grid-cols-1 md:grid-cols-3 gap-6 mb-10">
+        <div class="bg-slate-900/50 border border-white/5 p-6 rounded-2xl">
+            <p class="text-slate-500 text-xs font-black uppercase tracking-widest">Weekly Volume</p>
+            <h3 class="text-4xl font-black text-white mt-2">{{ total_weekly_logs if total_weekly_logs else 0 }} <span class="text-sm text-slate-500 font-normal">reps</span></h3>
+        </div>
+        <div class="bg-slate-900/50 border border-white/5 p-6 rounded-2xl border-l-emerald-500/50">
+            <p class="text-slate-500 text-xs font-black uppercase tracking-widest">Most Consistent</p>
+            <h3 class="text-2xl font-black text-white mt-2">{{ top_habit.name if top_habit else 'N/A' }}</h3>
+        </div>
+        <div class="bg-slate-900/50 border border-white/5 p-6 rounded-2xl">
+            <p class="text-slate-500 text-xs font-black uppercase tracking-widest">Mood Correlation</p>
+            <h3 class="text-2xl font-black text-indigo-400 mt-2">{{ avg_energy if avg_energy else 0 }}/10 <span class="text-xs text-slate-500 font-normal uppercase">Avg Energy</span></h3>
+        </div>
+    </div>
+
+    <div class="grid grid-cols-1 lg:grid-cols-2 gap-8 mb-10">
+        <div class="bg-slate-900 border border-white/5 p-6 rounded-3xl shadow-xl">
+            <h3 class="text-white font-bold mb-6 flex items-center gap-2">
+                <span class="w-1.5 h-4 bg-emerald-500 rounded-full"></span>
+                Habit Distribution
+            </h3>
+            <div class="h-64">
+                <canvas id="distributionChart"></canvas>
+            </div>
+        </div>
+
+        <div class="bg-slate-900 border border-white/5 p-6 rounded-3xl shadow-xl">
+            <h3 class="text-white font-bold mb-6 flex items-center gap-2">
+                <span class="w-1.5 h-4 bg-indigo-500 rounded-full"></span>
+                7-Day Completion Trend
+            </h3>
+            <div class="h-64">
+                <canvas id="trendChart"></canvas>
+            </div>
+        </div>
+    </div>
+
+    <div class="bg-slate-900 border border-white/5 p-8 rounded-3xl shadow-xl">
+        <div class="flex justify-between items-center mb-8">
+            <div>
+                <h3 class="text-white font-bold">Performance Matrix</h3>
+                <p class="text-slate-500 text-xs">Visualizing relative strength across all tracked habits</p>
+            </div>
+            <div class="flex gap-4">
+                <span class="flex items-center gap-1.5 text-[10px] text-emerald-500 font-bold uppercase">
+                    <span class="w-2 h-2 bg-emerald-500 rounded-full"></span> Active Data
+                </span>
+            </div>
+        </div>
+        
+        <div class="h-[450px]">
+            {% if habits and habits|length > 0 %}
+                <canvas id="radarPerformanceChart"></canvas>
+            {% else %}
+                <div class="flex items-center justify-center h-full border border-dashed border-white/10 rounded-2xl">
+                    <p class="text-slate-500 italic">Add habits and logs to see your performance matrix.</p>
+                </div>
+            {% endif %}
+        </div>
+    </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<script>
+    document.addEventListener('DOMContentLoaded', function() {
+        // --- 1. Distribution Chart (Doughnut) ---
+        const distCtx = document.getElementById('distributionChart').getContext('2d');
+        new Chart(distCtx, {
+            type: 'doughnut',
+            data: {
+                labels: {{ (habit_labels if habit_labels else [])|tojson }},
+                datasets: [{
+                    data: {{ (habit_counts if habit_counts else [])|tojson }},
+                    backgroundColor: ['#10b981', '#6366f1', '#f59e0b', '#ec4899', '#8b5cf6'],
+                    borderWidth: 0,
+                    hoverOffset: 15
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: {
+                    legend: { position: 'right', labels: { color: '#94a3b8', font: { size: 10, weight: 'bold' } } }
+                }
+            }
+        });
+
+        // --- 2. Trend Chart (Line) ---
+        const trendCtx = document.getElementById('trendChart').getContext('2d');
+        new Chart(trendCtx, {
+            type: 'line',
+            data: {
+                labels: {{ (trend_labels if trend_labels else [])|tojson }},
+                datasets: [{
+                    label: 'Completions',
+                    data: {{ (trend_values if trend_values else [])|tojson }},
+                    borderColor: '#10b981',
+                    backgroundColor: 'rgba(16, 185, 129, 0.1)',
+                    fill: true,
+                    tension: 0.4,
+                    borderWidth: 3,
+                    pointRadius: 4,
+                    pointBackgroundColor: '#10b981'
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                scales: {
+                    y: { grid: { color: 'rgba(255,255,255,0.05)' }, ticks: { color: '#64748b', stepSize: 1 } },
+                    x: { grid: { display: false }, ticks: { color: '#64748b' } }
+                },
+                plugins: { legend: { display: false } }
+            }
+        });
+
+        // --- 3. Performance Radar Chart ---
+        {% if habits and habits|length > 0 %}
+        const radarCtx = document.getElementById('radarPerformanceChart').getContext('2d');
+        
+        // Defensive extraction of names and log counts
+       const habitNames = {{ habits|map(attribute='habits_name')|list|tojson }};
+        const habitScores = [
+          {% for habit in habits %}
+              {{ habit.logs|length if habit.logs else 0 }},
+          {% endfor %}
+        ];
+
+        new Chart(radarCtx, {
+            type: 'radar',
+            data: {
+                labels: habitNames,
+                datasets: [{
+                    label: 'Weekly Reps',
+                    data: habitScores,
+                    backgroundColor: 'rgba(99, 102, 241, 0.2)',
+                    borderColor: '#6366f1',
+                    pointBackgroundColor: '#6366f1',
+                    borderWidth: 2
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                scales: {
+                    r: {
+                        angleLines: { color: 'rgba(255,255,255,0.05)' },
+                        grid: { color: 'rgba(255,255,255,0.1)' },
+                        pointLabels: { color: '#94a3b8', font: { size: 12, weight: 'bold' } },
+                        ticks: { display: false, beginAtZero: true }
+                    }
+                },
+                plugins: {
+                    legend: { display: false }
+                }
+            }
+        });
+        {% endif %}
+    });
+</script>
+{% endblock %}

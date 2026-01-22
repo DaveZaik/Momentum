@@ -1,0 +1,50 @@
+{% extends 'base.html' %}
+{% block content %}
+<div class="max-w-2xl mx-auto py-10 px-4">
+    <div class="mb-8">
+        <h1 class="text-3xl font-bold text-white mb-2">Daily Reflection</h1>
+        <p class="text-slate-400">How are you feeling today, {{ current_user.users_username }}?</p>
+    </div>
+
+    <form method="POST" class="space-y-6">
+        <div class="card p-6 rounded-2xl border border-white/5 bg-slate-900/50">
+            <div class="flex justify-between items-center mb-4">
+                <label class="font-semibold text-slate-200">Mood Score</label>
+                <span id="moodValue" class="text-emerald-400 font-bold text-xl">5</span>
+            </div>
+            <input type="range" name="mood" min="1" max="10" value="5" 
+                   class="w-full h-2 bg-slate-800 rounded-lg appearance-none cursor-pointer accent-emerald-500"
+                   oninput="document.getElementById('moodValue').innerText = this.value">
+            <div class="flex justify-between text-xs text-slate-500 mt-2 italic">
+                <span>Low energy/Low mood</span>
+                <span>Feeling amazing</span>
+            </div>
+        </div>
+
+        <div class="card p-6 rounded-2xl border border-white/5 bg-slate-900/50">
+            <div class="flex justify-between items-center mb-4">
+                <label class="font-semibold text-slate-200">Energy Level</label>
+                <span id="energyValue" class="text-blue-400 font-bold text-xl">5</span>
+            </div>
+            <input type="range" name="energy" min="1" max="10" value="5" 
+                   class="w-full h-2 bg-slate-800 rounded-lg appearance-none cursor-pointer accent-blue-500"
+                   oninput="document.getElementById('energyValue').innerText = this.value">
+        </div>
+
+        <div class="card p-6 rounded-2xl border border-white/5 bg-slate-900/50">
+            <label class="block font-semibold text-slate-200 mb-3">Daily Notes & Observations</label>
+            <textarea name="notes" rows="4" placeholder="What went well? What held you back?"
+                      class="w-full bg-slate-800 border border-white/10 rounded-xl p-4 text-slate-200 focus:border-emerald-500 outline-none transition-all placeholder:text-slate-600"></textarea>
+        </div>
+
+        <div class="flex gap-4">
+            <button type="submit" class="flex-1 bg-emerald-600 hover:bg-emerald-500 text-white font-bold py-4 rounded-2xl transition-all shadow-lg shadow-emerald-500/20">
+                Complete Reflection
+            </button>
+            <a href="{{ url_for('index') }}" class="px-8 py-4 bg-slate-800 hover:bg-slate-700 text-slate-300 font-semibold rounded-2xl transition-all">
+                Cancel
+            </a>
+        </div>
+    </form>
+</div>
+{% endblock %}
